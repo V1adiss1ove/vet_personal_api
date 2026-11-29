@@ -6,7 +6,7 @@ from app.api.deps import CurrentUser, SessionDep
 from app.schemas.pet import PetCreate, PetRead, PetUpdate
 from app.services import pet as pet_service
 
-router = APIRouter(prefix="clients/{client_id}/pets", tags=["Pets"])
+router = APIRouter(prefix="/clients/{client_id}/pets", tags=["Pets"])
 
 
 @router.post("/", response_model=PetRead, status_code=status.HTTP_201_CREATED)
