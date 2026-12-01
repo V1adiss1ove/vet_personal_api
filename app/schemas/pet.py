@@ -1,15 +1,22 @@
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Annotated
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
-    field_validator,
     model_validator,
 )
 
 from app.models.pet import PetGender, PetSpecies
+
+
+def check_date(value: date) -> date:
+    if value is not None and value > date.today():
+        raise ValueError("Invalid data")
+    return value
 
 
 class PetCreate(BaseModel):
@@ -17,16 +24,12 @@ class PetCreate(BaseModel):
     species: PetSpecies
     breed: str | None = Field(default=None, min_length=3, max_length=256)
     gender: PetGender
-    birth_date: date | None = Field(default=None, examples=["2026-11-24"])
+    birth_date: Annotated[
+        date | None,
+        AfterValidator(check_date),
+    ] = Field(default=None, examples=["2026-11-24"])
     weight: Decimal | None = Field(default=None, gt=0, max_digits=5, decimal_places=2)
     notes: str | None = Field(default=None, min_length=2, max_length=2000)
-
-    @field_validator("birth_date")
-    @classmethod
-    def check_date(cls, v: date) -> date:
-        if v > date.today():
-            raise ValueError("Invalid data")
-        return v
 
 
 class PetRead(BaseModel):
@@ -49,7 +52,7 @@ class PetUpdate(BaseModel):
     species: PetSpecies | None = None
     breed: str | None = Field(default=None, min_length=3, max_length=256)
     gender: PetGender | None = None
-    birth_date: date | None = None
+    birth_date: Annotated[date | None, AfterValidator(check_date)] = None
     weight: Decimal | None = Field(default=None, gt=0, max_digits=5, decimal_places=2)
     notes: str | None = Field(default=None, min_length=2, max_length=2000)
 
