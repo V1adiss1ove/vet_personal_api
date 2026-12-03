@@ -110,3 +110,32 @@ async def test_login_too_long_password(client, registered_user):
     )
 
     assert response.status_code == 422
+
+
+# ===== USER/ME TESTS =====
+
+
+async def test_me_with_token(client, registered_user):
+    login = await client.post(url=LOGIN_URL, json=make_login_payload())
+    assert login.status_code == 200
+    token = login.json()["access_token"]
+
+    response = await client.get(
+        url="/api/v1/users/me",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    assert response.json()["email"] == EMAIL
+
+
+async def test_me_requires_token(client):
+    response = await client.get(url="/api/v1/users/me")
+    assert response.status_code == 401
+
+
+async def test_me_invalid_token(client):
+    response = await client.get(
+        url="/api/v1/users/me",
+        headers={"Authorization": "Bearer not-a-real-token"},
+    )
+    assert response.status_code == 401
