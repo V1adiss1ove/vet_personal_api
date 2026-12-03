@@ -11,12 +11,7 @@ from pydantic import (
 )
 
 from app.models.pet import PetGender, PetSpecies
-
-
-def check_date(value: date) -> date:
-    if value is not None and value > date.today():
-        raise ValueError("Invalid data")
-    return value
+from app.schemas.validators import check_date
 
 
 class PetCreate(BaseModel):
