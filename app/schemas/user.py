@@ -1,28 +1,24 @@
 from datetime import datetime
+from typing import Annotated
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     ConfigDict,
     EmailStr,
     Field,
-    field_validator,
 )
 
-
-class PasswordBase(BaseModel):
-    password: str = Field(min_length=8)
-
-    @field_validator("password")
-    @classmethod
-    def validate_password_bytes(cls, v: str) -> str:
-        if len(v.encode("utf-8")) > 72:
-            raise ValueError("The password is too long")
-        return v
+from app.schemas.validators import check_password_too_long
 
 
-class UserCreate(PasswordBase):
+class UserCreate(BaseModel):
     email: EmailStr = Field(max_length=255)
     full_name: str | None = Field(default=None, max_length=255)
+    password: Annotated[
+        str,
+        AfterValidator(check_password_too_long),
+    ] = Field(min_length=8)
 
 
 class UserRead(BaseModel):
@@ -35,5 +31,9 @@ class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class UserAuthenticate(PasswordBase):
+class UserAuthenticate(BaseModel):
     email: EmailStr
+    password: Annotated[
+        str,
+        AfterValidator(check_password_too_long),
+    ] = Field(min_length=8)
