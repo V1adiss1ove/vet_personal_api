@@ -1,3 +1,5 @@
+from httpx import AsyncClient, Response
+
 REGISTER_URL = "/api/v1/auth/register"
 LOGIN_URL = "/api/v1/auth/login"
 
@@ -6,16 +8,16 @@ EMAIL_BOB = "bob@gmail.com"
 PASSWORD = "secret123"
 
 
-def auth(token):
+def auth(token: str) -> str:
     return {"Authorization": f"Bearer {token}"}
 
 
 def make_client_data(
-    email=None,
-    full_name="Leonardo DiCaprio",
-    phone="89887775511",
-    address=None,
-):
+    email: str | None = None,
+    full_name: str = "Leonardo DiCaprio",
+    phone: str = "89887775511",
+    address: str | None = None,
+) -> dict[str, str | None]:
     return {
         "email": email,
         "full_name": full_name,
@@ -24,28 +26,43 @@ def make_client_data(
     }
 
 
-async def register(client, email=EMAIL_ALICE, password=PASSWORD):
+async def register(
+    client: AsyncClient,
+    email: str = EMAIL_ALICE,
+    password: str = PASSWORD,
+) -> Response:
     return await client.post(
         url=REGISTER_URL,
         json={"email": email, "password": password},
     )
 
 
-async def login(client, email=EMAIL_ALICE, password=PASSWORD):
+async def login(
+    client: AsyncClient,
+    email: str = EMAIL_ALICE,
+    password: str = PASSWORD,
+) -> Response:
     return await client.post(
         url=LOGIN_URL,
         json={"email": email, "password": password},
     )
 
 
-async def register_and_login(client, email=EMAIL_ALICE):
+async def register_and_login(
+    client: AsyncClient,
+    email: str = EMAIL_ALICE,
+) -> str:
     await register(client, email)
     response = await login(client, email)
 
     return response.json()["access_token"]
 
 
-async def create_client(client, token: str, data: dict):
+async def create_client(
+    client: AsyncClient,
+    token: str,
+    data: dict[str, str | None],
+) -> Response:
     return await client.post(
         url="/api/v1/clients/",
         json=data,
@@ -53,6 +70,10 @@ async def create_client(client, token: str, data: dict):
     )
 
 
-async def create_client_and_get_id(client, token, data):
+async def create_client_and_get_id(
+    client: AsyncClient,
+    token: str,
+    data: dict[str, str | None],
+) -> int:
     response = await create_client(client, token=token, data=data)
     return response.json()["id"]
