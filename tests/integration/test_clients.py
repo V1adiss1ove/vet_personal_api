@@ -42,6 +42,21 @@ async def test_read_client(client, alice_token):
     assert body["phone"] == "89887775511"
 
 
+async def test_read_clients(client, alice_token):
+    await _create_client(client, token=alice_token)
+    await _create_client(
+        client, token=alice_token, full_name="Johnny Depp", phone="89628889911"
+    )
+
+    response = await client.get(
+        url="/api/v1/clients/",
+        headers=auth(alice_token),
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body) == 2
+
+
 async def test_update_client(client, alice_token):
     client_id = await _get_client_id(client, token=alice_token)
 
