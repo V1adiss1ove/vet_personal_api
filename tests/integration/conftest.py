@@ -1,4 +1,5 @@
 import pytest
+from httpx import AsyncClient, Response
 
 from tests.integration.helpers import (
     EMAIL_ALICE,
@@ -10,22 +11,22 @@ from tests.integration.helpers import (
 
 
 @pytest.fixture
-async def alice_token(client):
+async def alice_token(client: AsyncClient) -> str:
     return await register_and_login(client, email=EMAIL_ALICE)
 
 
 @pytest.fixture
-async def bob_token(client):
+async def bob_token(client: AsyncClient) -> str:
     return await register_and_login(client, email=EMAIL_BOB)
 
 
 @pytest.fixture
-async def alice_client_id(client, alice_token):
+async def alice_client_id(client: AsyncClient, alice_token: str) -> int:
     alice_client = make_client_data()
     return await create_client_and_get_id(client, token=alice_token, data=alice_client)
 
 
 @pytest.fixture
-async def bob_client_id(client, alice_token):
+async def bob_client_id(client: AsyncClient, alice_token: str) -> int:
     bob_client = make_client_data()
     return await create_client_and_get_id(client, token=alice_token, data=bob_client)
