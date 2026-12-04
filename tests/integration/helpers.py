@@ -51,3 +51,8 @@ async def create_client(client, token: str, data: dict):
         json=data,
         headers=auth(token),
     )
+
+
+async def create_client_and_get_id(client, token, data):
+    response = await create_client(client, token=token, data=data)
+    return response.json()["id"]
