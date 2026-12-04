@@ -1,37 +1,13 @@
 import pytest
 
 from app.schemas.token import TokenResponse
-from app.schemas.user import UserAuthenticate, UserCreate
-
-REGISTER_URL = "/api/v1/auth/register"
-LOGIN_URL = "/api/v1/auth/login"
-
-EMAIL = "alice@mail.ru"
-PASSWORD = "secret123"
-
-
-def make_register_payload(email=EMAIL, password=PASSWORD):
-    return UserCreate(email=email, password=password).model_dump()
-
-
-def make_login_payload(email=EMAIL, password=PASSWORD):
-    return UserAuthenticate(email=email, password=password).model_dump()
-
-
-async def _register(client, email=EMAIL, password=PASSWORD):
-    return await client.post(
-        url=REGISTER_URL,
-        json=make_register_payload(email, password),
-    )
-
-
-@pytest.fixture
-async def registered_user(client):
-    response = await _register(client)
-    assert response.status_code == 201
-
-    return response.json()
-
+from tests.integration.helpers import (
+    EMAIL,
+    LOGIN_URL,
+    REGISTER_URL,
+    _register,
+    make_login_payload,
+)
 
 # ===== REGISTER TESTS =====
 
@@ -115,14 +91,10 @@ async def test_login_too_long_password(client, registered_user):
 # ===== USER/ME TESTS =====
 
 
-async def test_me_with_token(client, registered_user):
-    login = await client.post(url=LOGIN_URL, json=make_login_payload())
-    assert login.status_code == 200
-    token = login.json()["access_token"]
-
+async def test_me_with_token(client, auth_headers):
     response = await client.get(
         url="/api/v1/users/me",
-        headers={"Authorization": f"Bearer {token}"},
+        headers=auth_headers,
     )
     assert response.status_code == 200
     assert response.json()["email"] == EMAIL
