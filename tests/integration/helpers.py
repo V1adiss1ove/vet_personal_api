@@ -6,6 +6,20 @@ EMAIL_BOB = "bob@gmail.com"
 PASSWORD = "secret123"
 
 
+def make_client_data(
+    email=None,
+    full_name="Leonardo DiCaprio",
+    phone="89887775511",
+    address=None,
+):
+    return {
+        "email": email,
+        "full_name": full_name,
+        "phone": phone,
+        "address": address,
+    }
+
+
 async def register(client, email=EMAIL_ALICE, password=PASSWORD):
     return await client.post(
         url=REGISTER_URL,

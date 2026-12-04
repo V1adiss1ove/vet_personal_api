@@ -1,18 +1,4 @@
-from tests.integration.helpers import auth
-
-
-def _make_client_data(
-    email=None,
-    full_name="Leonardo DiCaprio",
-    phone="89887775511",
-    address=None,
-):
-    return {
-        "email": email,
-        "full_name": full_name,
-        "phone": phone,
-        "address": address,
-    }
+from tests.integration.helpers import auth, make_client_data
 
 
 async def _create_client(client, token: str, data: dict):
@@ -29,7 +15,7 @@ async def _create_client_and_get_id(client, token, data):
 
 
 async def test_create_client(client, alice_token):
-    data = _make_client_data()
+    data = make_client_data()
     response = await _create_client(client, token=alice_token, data=data)
     assert response.status_code == 201
 
@@ -41,7 +27,7 @@ async def test_create_client(client, alice_token):
 
 
 async def test_get_client_by_id(client, alice_token):
-    data = _make_client_data()
+    data = make_client_data()
     client_id = await _create_client_and_get_id(client, token=alice_token, data=data)
 
     response = await client.get(
@@ -56,8 +42,8 @@ async def test_get_client_by_id(client, alice_token):
 
 
 async def test_get_clients_list(client, alice_token):
-    data_1 = _make_client_data()
-    data_2 = _make_client_data(full_name="Johnny Depp", phone="89628889911")
+    data_1 = make_client_data()
+    data_2 = make_client_data(full_name="Johnny Depp", phone="89628889911")
 
     await _create_client(client, token=alice_token, data=data_1)
     await _create_client(client, token=alice_token, data=data_2)
@@ -72,7 +58,7 @@ async def test_get_clients_list(client, alice_token):
 
 
 async def test_update_client(client, alice_token):
-    data = _make_client_data()
+    data = make_client_data()
     data_update = {"email": "client@gmail.com", "address": "Moscow"}
     client_id = await _create_client_and_get_id(client, token=alice_token, data=data)
 
@@ -89,7 +75,7 @@ async def test_update_client(client, alice_token):
 
 
 async def test_delete_client(client, alice_token):
-    data = _make_client_data()
+    data = make_client_data()
     client_id = await _create_client_and_get_id(client, token=alice_token, data=data)
 
     response = await client.delete(
@@ -100,7 +86,7 @@ async def test_delete_client(client, alice_token):
 
 
 async def test_delete_client_not_found(client, alice_token):
-    data = _make_client_data()
+    data = make_client_data()
     client_id = await _create_client_and_get_id(client, token=alice_token, data=data)
 
     await client.delete(
@@ -117,8 +103,8 @@ async def test_delete_client_not_found(client, alice_token):
 
 
 async def test_list_only_own_clients(client, alice_token, bob_token):
-    bob_client = _make_client_data(full_name="Alex L", phone="89284446699")
-    alice_client = _make_client_data(full_name="Kitty I", phone="89881110304")
+    bob_client = make_client_data(full_name="Alex L", phone="89284446699")
+    alice_client = make_client_data(full_name="Kitty I", phone="89881110304")
 
     await _create_client(client, token=alice_token, data=alice_client)
     await _create_client(client, token=bob_token, data=bob_client)
@@ -132,7 +118,7 @@ async def test_list_only_own_clients(client, alice_token, bob_token):
 
 
 async def test_get_other_user_client(client, alice_token, bob_token):
-    alice_client = _make_client_data(full_name="Kitty I", phone="89881110304")
+    alice_client = make_client_data(full_name="Kitty I", phone="89881110304")
     client_id = await _create_client_and_get_id(
         client, token=alice_token, data=alice_client
     )
@@ -144,7 +130,7 @@ async def test_get_other_user_client(client, alice_token, bob_token):
 
 
 async def test_update_other_user_client(client, alice_token, bob_token):
-    alice_client = _make_client_data()
+    alice_client = make_client_data()
     data_update = {"email": "client@gmail.com", "address": "Moscow"}
     client_id = await _create_client_and_get_id(
         client, token=alice_token, data=alice_client
