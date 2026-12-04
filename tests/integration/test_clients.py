@@ -1,22 +1,14 @@
-from tests.integration.helpers import auth, make_client_data
-
-
-async def _create_client(client, token: str, data: dict):
-    return await client.post(
-        url="/api/v1/clients/",
-        json=data,
-        headers=auth(token),
-    )
+from tests.integration.helpers import auth, create_client, make_client_data
 
 
 async def _create_client_and_get_id(client, token, data):
-    response = await _create_client(client, token=token, data=data)
+    response = await create_client(client, token=token, data=data)
     return response.json()["id"]
 
 
 async def test_create_client(client, alice_token):
     data = make_client_data()
-    response = await _create_client(client, token=alice_token, data=data)
+    response = await create_client(client, token=alice_token, data=data)
     assert response.status_code == 201
 
     body = response.json()
@@ -45,8 +37,8 @@ async def test_get_clients_list(client, alice_token):
     data_1 = make_client_data()
     data_2 = make_client_data(full_name="Johnny Depp", phone="89628889911")
 
-    await _create_client(client, token=alice_token, data=data_1)
-    await _create_client(client, token=alice_token, data=data_2)
+    await create_client(client, token=alice_token, data=data_1)
+    await create_client(client, token=alice_token, data=data_2)
 
     response = await client.get(
         url="/api/v1/clients/",
@@ -106,8 +98,8 @@ async def test_list_only_own_clients(client, alice_token, bob_token):
     bob_client = make_client_data(full_name="Alex L", phone="89284446699")
     alice_client = make_client_data(full_name="Kitty I", phone="89881110304")
 
-    await _create_client(client, token=alice_token, data=alice_client)
-    await _create_client(client, token=bob_token, data=bob_client)
+    await create_client(client, token=alice_token, data=alice_client)
+    await create_client(client, token=bob_token, data=bob_client)
 
     response = await client.get(url="/api/v1/clients/", headers=auth(alice_token))
 

@@ -6,6 +6,10 @@ EMAIL_BOB = "bob@gmail.com"
 PASSWORD = "secret123"
 
 
+def auth(token):
+    return {"Authorization": f"Bearer {token}"}
+
+
 def make_client_data(
     email=None,
     full_name="Leonardo DiCaprio",
@@ -41,5 +45,9 @@ async def register_and_login(client, email=EMAIL_ALICE):
     return response.json()["access_token"]
 
 
-def auth(token):
-    return {"Authorization": f"Bearer {token}"}
+async def create_client(client, token: str, data: dict):
+    return await client.post(
+        url="/api/v1/clients/",
+        json=data,
+        headers=auth(token),
+    )
