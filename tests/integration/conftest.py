@@ -1,5 +1,5 @@
 import pytest
-from httpx import AsyncClient, Response
+from httpx import AsyncClient
 
 from tests.integration.helpers import (
     EMAIL_ALICE,
