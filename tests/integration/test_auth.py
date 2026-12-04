@@ -2,33 +2,34 @@ import pytest
 
 from app.schemas.token import TokenResponse
 from tests.integration.helpers import (
-    EMAIL,
-    LOGIN_URL,
-    REGISTER_URL,
-    _register,
-    make_login_payload,
+    EMAIL_ALICE,
+    auth,
+    login,
+    register,
+    register_and_login,
 )
 
 # ===== REGISTER TESTS =====
 
 
 async def test_register_ok(client):
-    response = await _register(client)
+    response = await register(client)
     assert response.status_code == 201
 
     body = response.json()
     assert body["id"]
-    assert body["email"] == EMAIL
+    assert body["email"] == EMAIL_ALICE
     assert body["is_active"] is True
     assert "hashed_password" not in body
     assert "password" not in body
 
 
-async def test_register_duplicate_email(client, registered_user):
-    second_response = await _register(client)
-    assert second_response.status_code == 409
+async def test_register_duplicate_email(client):
+    await register(client)
+    response = await register(client)
+    assert response.status_code == 409
 
-    body = second_response.json()
+    body = response.json()
     assert "already exists" in body["detail"]
 
 
@@ -38,18 +39,12 @@ async def test_register_duplicate_email(client, registered_user):
     ids=["empty", "one-char", "six-chars", "seven-chars"],
 )
 async def test_register_short_password(client, password):
-    response = await client.post(
-        url=REGISTER_URL,
-        json={"email": EMAIL, "password": password},
-    )
+    response = await register(client, password=password)
     assert response.status_code == 422
 
 
 async def test_register_too_long_password(client):
-    response = await client.post(
-        url=REGISTER_URL,
-        json={"email": EMAIL, "password": "a" * 100},
-    )
+    response = await register(client, password="a" * 100)
 
     assert response.status_code == 422
 
@@ -57,8 +52,9 @@ async def test_register_too_long_password(client):
 # ===== LOGIN TESTS =====
 
 
-async def test_login_ok(client, registered_user):
-    response = await client.post(url=LOGIN_URL, json=make_login_payload())
+async def test_login_ok(client):
+    await register(client)
+    response = await login(client)
     assert response.status_code == 200
 
     token = TokenResponse.model_validate(response.json())
@@ -66,24 +62,21 @@ async def test_login_ok(client, registered_user):
     assert token.access_token
 
 
-async def test_login_wrong_password(client, registered_user):
-    response = await client.post(
-        url=LOGIN_URL,
-        json=make_login_payload(password="wrong-password"),
-    )
+async def test_login_wrong_password(client):
+    await register(client)
+    response = await login(client, password="wrong-password")
+
     assert response.status_code == 401
 
 
 async def test_login_unknown_user(client):
-    response = await client.post(url=LOGIN_URL, json=make_login_payload())
+    response = await login(client)
     assert response.status_code == 401
 
 
-async def test_login_too_long_password(client, registered_user):
-    response = await client.post(
-        url=LOGIN_URL,
-        json={"email": EMAIL, "password": "a" * 100},
-    )
+async def test_login_too_long_password(client):
+    await register(client)
+    response = await login(client, password="a" * 100)
 
     assert response.status_code == 422
 
@@ -91,13 +84,14 @@ async def test_login_too_long_password(client, registered_user):
 # ===== USER/ME TESTS =====
 
 
-async def test_me_with_token(client, auth_headers):
+async def test_me_with_token(client):
+    token = await register_and_login(client)
     response = await client.get(
         url="/api/v1/users/me",
-        headers=auth_headers,
+        headers=auth(token),
     )
     assert response.status_code == 200
-    assert response.json()["email"] == EMAIL
+    assert response.json()["email"] == EMAIL_ALICE
 
 
 async def test_me_requires_token(client):
