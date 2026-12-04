@@ -1,22 +1,31 @@
-from app.schemas.user import UserAuthenticate, UserCreate
-
 REGISTER_URL = "/api/v1/auth/register"
 LOGIN_URL = "/api/v1/auth/login"
 
-EMAIL = "alice@mail.ru"
+EMAIL_ALICE = "alice@mail.ru"
+EMAIL_BOB = "bob@gmail.com"
 PASSWORD = "secret123"
 
 
-def make_register_payload(email=EMAIL, password=PASSWORD):
-    return UserCreate(email=email, password=password).model_dump()
-
-
-def make_login_payload(email=EMAIL, password=PASSWORD):
-    return UserAuthenticate(email=email, password=password).model_dump()
-
-
-async def _register(client, email=EMAIL, password=PASSWORD):
+async def register(client, email=EMAIL_ALICE, password=PASSWORD):
     return await client.post(
         url=REGISTER_URL,
-        json=make_register_payload(email, password),
+        json={"email": email, "password": password},
     )
+
+
+async def login(client, email=EMAIL_ALICE, password=PASSWORD):
+    return await client.post(
+        url=LOGIN_URL,
+        json={"email": email, "password": password},
+    )
+
+
+async def register_and_login(client, email=EMAIL_ALICE):
+    await register(client, email)
+    response = await login(client, email)
+
+    return response.json()["access_token"]
+
+
+def auth(token):
+    return {"Authorization": f"Bearer {token}"}
