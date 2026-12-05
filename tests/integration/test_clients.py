@@ -113,3 +113,8 @@ async def test_update_other_user_client(client, alice_client_id, bob_token):
         headers=auth(bob_token),
     )
     assert response.status_code == 404
+
+
+async def test_clients_require_auth(client):
+    response = await client.get(url="/api/v1/clients/")
+    assert response.status_code == 401
