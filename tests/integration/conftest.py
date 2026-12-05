@@ -27,6 +27,6 @@ async def alice_client_id(client: AsyncClient, alice_token: str) -> int:
 
 
 @pytest.fixture
-async def bob_client_id(client: AsyncClient, alice_token: str) -> int:
+async def bob_client_id(client: AsyncClient, bob_token: str) -> int:
     bob_client = make_client_data()
-    return await create_client_and_get_id(client, token=alice_token, data=bob_client)
+    return await create_client_and_get_id(client, token=bob_token, data=bob_client)
