@@ -50,18 +50,18 @@ async def test_get_clients_list(client, alice_token):
 
 
 async def test_update_client(client, alice_token, alice_client_id):
-    data_update = {"email": "client@gmail.com", "address": "Moscow"}
+    update_data = {"email": "client@gmail.com", "address": "Moscow"}
 
     response = await client.patch(
         url=f"/api/v1/clients/{alice_client_id}",
-        json=data_update,
+        json=update_data,
         headers=auth(alice_token),
     )
 
     assert response.status_code == 200
     body = response.json()
-    assert body["email"] == data_update["email"]
-    assert body["address"] == data_update["address"]
+    assert body["email"] == update_data["email"]
+    assert body["address"] == update_data["address"]
 
 
 async def test_delete_client(client, alice_token, alice_client_id):
@@ -106,10 +106,10 @@ async def test_get_other_user_client(client, alice_client_id, bob_token):
 
 
 async def test_update_other_user_client(client, alice_client_id, bob_token):
-    data_update = {"email": "client@gmail.com", "address": "Moscow"}
+    update_data = {"email": "client@gmail.com", "address": "Moscow"}
     response = await client.patch(
         url=f"/api/v1/clients/{alice_client_id}",
-        json=data_update,
+        json=update_data,
         headers=auth(bob_token),
     )
     assert response.status_code == 404
