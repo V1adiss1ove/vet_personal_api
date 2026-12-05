@@ -40,6 +40,7 @@ async def create_pet_and_get_id(client, token, client_id, data):
         client_id=client_id,
         data=data,
     )
+    assert response.status_code == 201, response.text
     return response.json()["id"]
 
 
