@@ -76,4 +76,5 @@ async def create_client_and_get_id(
     data: dict[str, str | None],
 ) -> int:
     response = await create_client(client, token=token, data=data)
+    assert response.status_code == 201, response.text
     return response.json()["id"]
