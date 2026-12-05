@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 
 from app.models.pet import PetGender, PetSpecies
-from tests.integration.helpers import auth
+from tests.integration.helpers import auth, make_client_data
 
 
 def make_pets_data(
@@ -68,7 +68,7 @@ async def test_get_pet_by_id(client, alice_token, alice_client_id):
         data=pet_data,
     )
     response = await client.get(
-        url=f"api/v1/clients/{alice_client_id}/pets/{pet_id}",
+        url=f"/api/v1/clients/{alice_client_id}/pets/{pet_id}",
         headers=auth(alice_token),
     )
 
@@ -88,7 +88,7 @@ async def test_get_pets_list(client, alice_token, alice_client_id):
     await create_pet(client, alice_token, alice_client_id, pet_data_2)
 
     response = await client.get(
-        url=f"api/v1/clients/{alice_client_id}/pets/",
+        url=f"/api/v1/clients/{alice_client_id}/pets/",
         headers=auth(alice_token),
     )
 
@@ -99,7 +99,7 @@ async def test_get_pets_list(client, alice_token, alice_client_id):
 
 async def test_update_pet(client, alice_token, alice_client_id):
     pet_data = make_pets_data()
-    data_update = {
+    update_data = {
         "name": "Kitty",
         "species": PetSpecies.cat,
         "gender": PetGender.female,
@@ -111,15 +111,15 @@ async def test_update_pet(client, alice_token, alice_client_id):
         data=pet_data,
     )
     response = await client.patch(
-        url=f"api/v1/clients/{alice_client_id}/pets/{pet_id}",
-        json=data_update,
+        url=f"/api/v1/clients/{alice_client_id}/pets/{pet_id}",
+        json=update_data,
         headers=auth(alice_token),
     )
     assert response.status_code == 200
     body = response.json()
-    assert body["name"] == data_update["name"]
-    assert body["species"] == data_update["species"]
-    assert body["gender"] == data_update["gender"]
+    assert body["name"] == update_data["name"]
+    assert body["species"] == update_data["species"]
+    assert body["gender"] == update_data["gender"]
 
 
 async def test_delete_pet(client, alice_token, alice_client_id):
@@ -131,7 +131,7 @@ async def test_delete_pet(client, alice_token, alice_client_id):
         data=pet_data,
     )
     response = await client.delete(
-        url=f"api/v1/clients/{alice_client_id}/pets/{pet_id}",
+        url=f"/api/v1/clients/{alice_client_id}/pets/{pet_id}",
         headers=auth(alice_token),
     )
     assert response.status_code == 204
@@ -139,7 +139,7 @@ async def test_delete_pet(client, alice_token, alice_client_id):
 
 async def test_delete_pet_not_found(client, alice_token, alice_client_id):
     response = await client.delete(
-        url=f"api/v1/clients/{alice_client_id}/pets/99999",
+        url=f"/api/v1/clients/{alice_client_id}/pets/99999",
         headers=auth(alice_token),
     )
     assert response.status_code == 404
@@ -148,5 +148,96 @@ async def test_delete_pet_not_found(client, alice_token, alice_client_id):
 
 
 async def test_pets_require_auth(client, alice_client_id):
-    response = await client.get(url=f"api/v1/clients/{alice_client_id}/pets/")
+    response = await client.get(url=f"/api/v1/clients/{alice_client_id}/pets/")
     assert response.status_code == 401
+
+
+async def test_create_pet_in_other_user_client(
+    client,
+    alice_token,
+    bob_client_id,
+):
+    """Alice cannot create a pet in Bob's client"""
+    pet_data = make_pets_data()
+    response = await create_pet(
+        client,
+        token=alice_token,
+        client_id=bob_client_id,
+        data=pet_data,
+    )
+    assert response.status_code == 404
+
+
+async def test_get_pet_from_other_user_client(
+    client,
+    alice_token,
+    bob_token,
+    alice_client_id,
+):
+    pet_data = make_pets_data()
+    pet_id = await create_pet_and_get_id(
+        client,
+        token=alice_token,
+        client_id=alice_client_id,
+        data=pet_data,
+    )
+
+    response = await client.get(
+        url=f"/api/v1/clients/{alice_client_id}/pets/{pet_id}",
+        headers=auth(bob_token),
+    )
+    assert response.status_code == 404
+
+
+async def test_get_pet_other_client_same_user(
+    client,
+    alice_token,
+    alice_client_id,
+):
+    pet_data = make_pets_data()
+    second_client = await client.post(
+        url="/api/v1/clients/",
+        json=make_client_data(full_name="Second client"),
+        headers=auth(alice_token),
+    )
+    assert second_client.status_code == 201
+    second_client_id = second_client.json()["id"]
+
+    pet_id = await create_pet_and_get_id(
+        client,
+        token=alice_token,
+        client_id=alice_client_id,
+        data=pet_data,
+    )
+    response = await client.get(
+        url=f"/api/v1/clients/{second_client_id}/pets/{pet_id}",
+        headers=auth(alice_token),
+    )
+    assert response.status_code == 404
+
+
+async def test_update_pet_from_other_user_client(
+    client,
+    alice_token,
+    bob_token,
+    alice_client_id,
+):
+    pet_data = make_pets_data()
+    update_data = {
+        "name": "Kitty",
+        "species": PetSpecies.cat,
+        "gender": PetGender.female,
+    }
+    pet_id = await create_pet_and_get_id(
+        client,
+        token=alice_token,
+        client_id=alice_client_id,
+        data=pet_data,
+    )
+
+    response = await client.patch(
+        url=f"/api/v1/clients/{alice_client_id}/pets/{pet_id}",
+        json=update_data,
+        headers=auth(bob_token),
+    )
+    assert response.status_code == 404
