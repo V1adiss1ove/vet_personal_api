@@ -1,12 +1,17 @@
 from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
+from typing import TYPE_CHECKING
 
 from sqlalchemy import TIMESTAMP, ForeignKey, Numeric, String, func
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
+
+if TYPE_CHECKING:
+    from app.models.appointment import Appointment
+    from app.models.client import Client
 
 
 class PetGender(str, Enum):
@@ -48,4 +53,8 @@ class Pet(Base):
 
     client_id: Mapped[int] = mapped_column(
         ForeignKey("clients.id", ondelete="CASCADE"),
+    )
+    client: Mapped["Client"] = relationship(back_populates="pets")
+    appointments: Mapped[list["Appointment"]] = relationship(
+        back_populates="pet", cascade="all, delete-orphan"
     )
