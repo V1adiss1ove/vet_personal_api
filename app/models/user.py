@@ -1,9 +1,13 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import TIMESTAMP, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
+
+if TYPE_CHECKING:
+    from app.models.client import Client
 
 
 class User(Base):
@@ -15,3 +19,4 @@ class User(Base):
         TIMESTAMP(timezone=True),
         server_default=func.now(),
     )
+    clients: Mapped[list["Client"]] = relationship(back_populates="user")
