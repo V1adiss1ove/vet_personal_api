@@ -1,0 +1,44 @@
+from datetime import date, datetime
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.models.appointment import ReasonCategory
+
+
+class AppointmentCreate(BaseModel):
+    appointment_date: datetime
+    reason: str | None = Field(default=None, max_length=256)
+    reason_category: ReasonCategory | None = None
+    anamnesis: str | None = None
+    diagnosis: str | None = None
+    treatment: str | None = None
+    recommendations: str | None = None
+    next_visit_at: date | None = None
+
+
+class AppointmentRead(BaseModel):
+    id: int
+    pet_id: int
+    appointment_date: datetime
+    reason: str | None
+    reason_category: ReasonCategory | None
+    anamnesis: str | None
+    diagnosis: str | None
+    treatment: str | None
+    recommendations: str | None
+    next_visit_at: date | None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class AppointmentUpdate(BaseModel):
+    appointment_date: datetime | None = None
+    reason: str | None = Field(default=None, max_length=256)
+    reason_category: ReasonCategory | None = None
+    anamnesis: str | None = None
+    diagnosis: str | None = None
+    treatment: str | None = None
+    recommendations: str | None = None
+    next_visit_at: date | None = None
