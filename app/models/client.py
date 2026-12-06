@@ -1,9 +1,14 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import TIMESTAMP, ForeignKey, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
+
+if TYPE_CHECKING:
+    from app.models.pet import Pet
+    from app.models.user import User
 
 
 class Client(Base):
@@ -17,4 +22,9 @@ class Client(Base):
     )
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"),
+    )
+    user: Mapped["User"] = relationship(back_populates="clients")
+    pets: Mapped[list["Pet"]] = relationship(
+        back_populates="client",
+        cascade="all, delete-orphan",
     )
