@@ -52,10 +52,15 @@ async def register_and_login(
     client: AsyncClient,
     email: str = EMAIL_ALICE,
 ) -> str:
-    await register(client, email)
-    response = await login(client, email)
+    r = await register(client, email)
+    assert r.status_code == 201, (
+        f"register failed for {email}: {r.status_code} {r.text}"
+    )
 
-    return response.json()["access_token"]
+    r = await login(client, email)
+    assert r.status_code == 200, f"login failed for {email}: {r.status_code} {r.text}"
+
+    return r.json()["access_token"]
 
 
 async def create_client(
