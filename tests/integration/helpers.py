@@ -1,4 +1,9 @@
+from datetime import date
+from decimal import Decimal
+
 from httpx import AsyncClient, Response
+
+from app.models.pet import PetGender, PetSpecies
 
 REGISTER_URL = "/api/v1/auth/register"
 LOGIN_URL = "/api/v1/auth/login"
@@ -23,6 +28,26 @@ def make_client_data(
         "full_name": full_name,
         "phone": phone,
         "address": address,
+    }
+
+
+def make_pets_data(
+    name: str = "Rex",
+    species: PetSpecies = PetSpecies.dog,
+    breed: str | None = None,
+    gender: PetGender = PetGender.male,
+    birth_date: date | None = None,
+    weight: Decimal | None = None,
+    notes: str | None = None,
+) -> dict:
+    return {
+        "name": name,
+        "species": species,
+        "breed": breed,
+        "gender": gender,
+        "birth_date": birth_date,
+        "weight": weight,
+        "notes": notes,
     }
 
 
@@ -81,5 +106,24 @@ async def create_client_and_get_id(
     data: dict[str, str | None],
 ) -> int:
     response = await create_client(client, token=token, data=data)
+    assert response.status_code == 201, response.text
+    return response.json()["id"]
+
+
+async def create_pet(client, token, client_id, data):
+    return await client.post(
+        url=f"/api/v1/clients/{client_id}/pets/",
+        json=data,
+        headers=auth(token),
+    )
+
+
+async def create_pet_and_get_id(client, token, client_id, data):
+    response = await create_pet(
+        client,
+        token=token,
+        client_id=client_id,
+        data=data,
+    )
     assert response.status_code == 201, response.text
     return response.json()["id"]
