@@ -21,12 +21,13 @@ async def create_client(
     return client
 
 
-async def get_client_for_user(
+async def get_client(
     *,
     session: AsyncSession,
     user_id: int,
     client_id: int,
-):
+) -> Client:
+
     result = await session.execute(
         select(Client).where(
             Client.id == client_id,
@@ -37,24 +38,11 @@ async def get_client_for_user(
 
     if client is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Client not found"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Client not found",
         )
 
     return client
-
-
-async def read_client(
-    *,
-    session: AsyncSession,
-    user_id: int,
-    client_id: int,
-) -> Client:
-
-    return await get_client_for_user(
-        session=session,
-        user_id=user_id,
-        client_id=client_id,
-    )
 
 
 async def list_clients(
@@ -84,7 +72,7 @@ async def update_client(
     client_id: int,
     user_id: int,
 ) -> Client:
-    client = await get_client_for_user(
+    client = await get_client(
         session=session,
         user_id=user_id,
         client_id=client_id,
@@ -110,7 +98,7 @@ async def delete_client(
     client_id: int,
     user_id: int,
 ) -> None:
-    client = await get_client_for_user(
+    client = await get_client(
         session=session,
         user_id=user_id,
         client_id=client_id,

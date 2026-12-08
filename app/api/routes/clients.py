@@ -43,7 +43,7 @@ async def get_client(
     client_id: int,
     current_user: CurrentUser,
 ):
-    return await client_service.read_client(
+    return await client_service.get_client(
         session=session,
         user_id=current_user.id,
         client_id=client_id,
