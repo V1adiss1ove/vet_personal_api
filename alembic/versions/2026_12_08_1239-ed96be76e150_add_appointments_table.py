@@ -25,7 +25,7 @@ def upgrade() -> None:
     op.create_table(
         "appointments",
         sa.Column("id", sa.Integer(), nullable=False),
-        sa.Column("appointment_date", sa.DateTime(), nullable=False),
+        sa.Column("appointment_date", sa.TIMESTAMP(timezone=True), nullable=False),
         sa.Column("reason", sa.String(length=256), nullable=True),
         sa.Column(
             "reason_category",

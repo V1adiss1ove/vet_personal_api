@@ -23,7 +23,7 @@ class ReasonCategory(str, Enum):
 
 
 class Appointment(Base):
-    appointment_date: Mapped[datetime]
+    appointment_date: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True))
     reason: Mapped[str | None] = mapped_column(String(length=256))
     reason_category: Mapped[ReasonCategory | None] = mapped_column(
         SQLEnum(ReasonCategory, name="reason_category", native_enum=False)
