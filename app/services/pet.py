@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.pet import Pet
 from app.schemas.pet import PetCreate, PetUpdate
-from app.services.client import get_client_for_user
+from app.services.client import get_client
 
 
 async def create_pet(
@@ -14,7 +14,7 @@ async def create_pet(
     user_id: int,
     client_id: int,
 ) -> Pet:
-    client = await get_client_for_user(
+    client = await get_client(
         session=session,
         user_id=user_id,
         client_id=client_id,
@@ -29,16 +29,14 @@ async def create_pet(
     return pet
 
 
-async def get_pet_for_client(
+async def get_client_pet(
     *,
     session: AsyncSession,
     client_id: int,
     user_id: int,
     pet_id: int,
 ) -> Pet:
-    client = await get_client_for_user(
-        session=session, user_id=user_id, client_id=client_id
-    )
+    client = await get_client(session=session, user_id=user_id, client_id=client_id)
     result = await session.execute(
         select(Pet).where(
             Pet.id == pet_id,
@@ -56,23 +54,7 @@ async def get_pet_for_client(
     return pet
 
 
-async def read_pet(
-    *,
-    session: AsyncSession,
-    client_id: int,
-    user_id: int,
-    pet_id: int,
-) -> Pet:
-
-    return await get_pet_for_client(
-        session=session,
-        user_id=user_id,
-        client_id=client_id,
-        pet_id=pet_id,
-    )
-
-
-async def list_pets(
+async def list_client_pets(
     *,
     session: AsyncSession,
     client_id: int,
@@ -80,7 +62,7 @@ async def list_pets(
     skip: int = 0,
     limit: int = 20,
 ) -> list[Pet]:
-    client = await get_client_for_user(
+    client = await get_client(
         session=session,
         user_id=user_id,
         client_id=client_id,
@@ -97,7 +79,7 @@ async def list_pets(
     return result.scalars().all()
 
 
-async def update_pet(
+async def update_client_pet(
     *,
     session: AsyncSession,
     pet_update: PetUpdate,
@@ -105,7 +87,7 @@ async def update_pet(
     user_id: int,
     pet_id: int,
 ) -> Pet:
-    pet = await get_pet_for_client(
+    pet = await get_client_pet(
         session=session,
         user_id=user_id,
         client_id=client_id,
@@ -126,14 +108,14 @@ async def update_pet(
     return pet
 
 
-async def delete_pet(
+async def delete_client_pet(
     *,
     session: AsyncSession,
     client_id: int,
     user_id: int,
     pet_id: int,
 ) -> None:
-    pet = await get_pet_for_client(
+    pet = await get_client_pet(
         session=session,
         user_id=user_id,
         client_id=client_id,

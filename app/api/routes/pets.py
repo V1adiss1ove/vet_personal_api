@@ -32,7 +32,7 @@ async def list_pets(
     skip: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(gt=0, le=100)] = 20,
 ):
-    return await pet_service.list_pets(
+    return await pet_service.list_client_pets(
         session=session,
         client_id=client_id,
         user_id=current_user.id,
@@ -48,7 +48,7 @@ async def get_pet(
     pet_id: int,
     current_user: CurrentUser,
 ):
-    return await pet_service.read_pet(
+    return await pet_service.get_client_pet(
         session=session,
         client_id=client_id,
         user_id=current_user.id,
@@ -64,7 +64,7 @@ async def update_pet(
     pet_id: int,
     current_user: CurrentUser,
 ):
-    return await pet_service.update_pet(
+    return await pet_service.update_client_pet(
         session=session,
         pet_update=pet_data,
         client_id=client_id,
@@ -80,7 +80,7 @@ async def delete_pet(
     pet_id: int,
     current_user: CurrentUser,
 ):
-    await pet_service.delete_pet(
+    await pet_service.delete_client_pet(
         session=session,
         client_id=client_id,
         user_id=current_user.id,
