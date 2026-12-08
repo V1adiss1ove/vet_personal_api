@@ -7,7 +7,7 @@ from tests.integration.helpers import (
     create_client_and_get_id,
     create_pet_and_get_id,
     make_client_data,
-    make_pets_data,
+    make_pet_data,
     register_and_login,
 )
 
@@ -40,7 +40,7 @@ async def alice_client_pet_id(
     alice_token: str,
     alice_client_id,
 ) -> int:
-    pet_data = make_pets_data()
+    pet_data = make_pet_data()
     return await create_pet_and_get_id(
         client,
         token=alice_token,
@@ -55,7 +55,7 @@ async def bob_client_pet_id(
     bob_token: str,
     bob_client_id: int,
 ) -> int:
-    pet_data = make_pets_data()
+    pet_data = make_pet_data()
     return await create_pet_and_get_id(
         client,
         token=bob_token,

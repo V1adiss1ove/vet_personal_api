@@ -31,7 +31,7 @@ def make_client_data(
     }
 
 
-def make_pets_data(
+def make_pet_data(
     name: str = "Rex",
     species: PetSpecies = PetSpecies.dog,
     breed: str | None = None,

@@ -4,12 +4,12 @@ from tests.integration.helpers import (
     create_pet,
     create_pet_and_get_id,
     make_client_data,
-    make_pets_data,
+    make_pet_data,
 )
 
 
 async def test_create_pet(client, alice_token, alice_client_id):
-    pet_data = make_pets_data()
+    pet_data = make_pet_data()
     response = await create_pet(
         client,
         token=alice_token,
@@ -25,7 +25,7 @@ async def test_create_pet(client, alice_token, alice_client_id):
 
 
 async def test_get_pet_by_id(client, alice_token, alice_client_id):
-    pet_data = make_pets_data()
+    pet_data = make_pet_data()
     pet_id = await create_pet_and_get_id(
         client,
         token=alice_token,
@@ -46,8 +46,8 @@ async def test_get_pet_by_id(client, alice_token, alice_client_id):
 
 
 async def test_get_pets_list(client, alice_token, alice_client_id):
-    pet_data_1 = make_pets_data()
-    pet_data_2 = make_pets_data(name="Loki", species=PetSpecies.cat)
+    pet_data_1 = make_pet_data()
+    pet_data_2 = make_pet_data(name="Loki", species=PetSpecies.cat)
 
     await create_pet(client, alice_token, alice_client_id, pet_data_1)
     await create_pet(client, alice_token, alice_client_id, pet_data_2)
@@ -120,7 +120,7 @@ async def test_create_pet_in_other_user_client(
     bob_token,
 ):
     """Bob cannot create a pet in Alice's client"""
-    pet_data = make_pets_data()
+    pet_data = make_pet_data()
     response = await create_pet(
         client,
         token=bob_token,
