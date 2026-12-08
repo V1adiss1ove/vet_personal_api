@@ -2,6 +2,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.client import Client
 from app.models.pet import Pet
 from app.schemas.pet import PetCreate, PetUpdate
 from app.services.client import get_client
@@ -29,6 +30,30 @@ async def create_pet(
     return pet
 
 
+async def get_pet(
+    *,
+    session: AsyncSession,
+    pet_id: int,
+    user_id: int,
+) -> Pet:
+    result = await session.execute(
+        select(Pet)
+        .join(Client, Pet.client_id == Client.id)
+        .where(
+            Pet.id == pet_id,
+            Client.user_id == user_id,
+        )
+    )
+    pet = result.scalar_one_or_none()
+    if pet is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Pet not found",
+        )
+
+    return pet
+
+
 async def get_client_pet(
     *,
     session: AsyncSession,
@@ -36,13 +61,17 @@ async def get_client_pet(
     user_id: int,
     pet_id: int,
 ) -> Pet:
-    client = await get_client(session=session, user_id=user_id, client_id=client_id)
+
     result = await session.execute(
-        select(Pet).where(
+        select(Pet)
+        .join(Client, Pet.client_id == Client.id)
+        .where(
             Pet.id == pet_id,
-            Pet.client_id == client.id,
+            Client.id == client_id,
+            Client.user_id == user_id,
         )
     )
+
     pet = result.scalar_one_or_none()
 
     if pet is None:
