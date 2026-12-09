@@ -68,7 +68,7 @@ async def update_appointment(
     appoint_id: int,
     current_user: CurrentUser,
 ):
-    return await appointment_service.update_pet_appointments(
+    return await appointment_service.update_pet_appointment(
         session=session,
         appoint_data=appoint_data,
         pet_id=pet_id,
@@ -77,14 +77,14 @@ async def update_appointment(
     )
 
 
-@router.delete("/{appoint_id}")
+@router.delete("/{appoint_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_appointment(
     session: SessionDep,
     pet_id: int,
     appoint_id: int,
     current_user: CurrentUser,
 ):
-    await appointment_service.delete_pet_appointments(
+    await appointment_service.delete_pet_appointment(
         session=session,
         pet_id=pet_id,
         appoint_id=appoint_id,
