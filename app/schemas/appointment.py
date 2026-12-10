@@ -1,8 +1,10 @@
 from datetime import date, datetime
+from typing import Annotated
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field
 
 from app.models.appointment import ReasonCategory
+from app.schemas.validators import reject_none
 
 
 class AppointmentCreate(BaseModel):
@@ -34,7 +36,10 @@ class AppointmentRead(BaseModel):
 
 
 class AppointmentUpdate(BaseModel):
-    appointment_date: AwareDatetime | None = None
+    appointment_date: Annotated[
+        AwareDatetime | None,
+        BeforeValidator(reject_none),
+    ] = None
     reason: str | None = Field(default=None, max_length=256)
     reason_category: ReasonCategory | None = None
     anamnesis: str | None = None
