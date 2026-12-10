@@ -11,3 +11,9 @@ def check_date(value: date) -> date:
     if value is not None and value > date.today():
         raise ValueError("Invalid data")
     return value
+
+
+def reject_none(value):
+    if value is None:
+        raise ValueError("Value cannot be null")
+    return value
