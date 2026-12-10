@@ -1,12 +1,12 @@
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from app.models.appointment import ReasonCategory
 
 
 class AppointmentCreate(BaseModel):
-    appointment_date: datetime
+    appointment_date: AwareDatetime
     reason: str | None = Field(default=None, max_length=256)
     reason_category: ReasonCategory | None = None
     anamnesis: str | None = None
@@ -34,7 +34,7 @@ class AppointmentRead(BaseModel):
 
 
 class AppointmentUpdate(BaseModel):
-    appointment_date: datetime | None = None
+    appointment_date: AwareDatetime | None = None
     reason: str | None = Field(default=None, max_length=256)
     reason_category: ReasonCategory | None = None
     anamnesis: str | None = None
