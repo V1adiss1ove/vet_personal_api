@@ -1,6 +1,8 @@
-from fastapi import APIRouter, Response, status
+from typing import Annotated
 
-from app.api.cookies import set_refresh_cookie
+from fastapi import APIRouter, Cookie, HTTPException, Response, status
+
+from app.api.cookies import clear_refresh_cookie, set_refresh_cookie
 from app.api.deps import SessionDep
 from app.core.security import encode_token
 from app.schemas.token import TokenResponse
@@ -30,3 +32,25 @@ async def login(
     set_refresh_cookie(response=response, raw=raw)
 
     return TokenResponse(access_token=encode_token(user.id))
+
+
+@router.post("/refresh", response_model=TokenResponse)
+async def refresh(
+    session: SessionDep,
+    response: Response,
+    refresh_token: Annotated[str | None, Cookie()] = None,
+):
+    if not refresh_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token missing",
+        )
+    try:
+        user_id, raw = await service_auth.rotate(session=session, raw=refresh_token)
+    except HTTPException:
+        clear_refresh_cookie(response=response)
+        raise
+
+    set_refresh_cookie(response=response, raw=raw)
+
+    return TokenResponse(access_token=encode_token(user_id=user_id))
