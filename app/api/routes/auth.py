@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Cookie, HTTPException, Response, status
 
 from app.api.cookies import clear_refresh_cookie, set_refresh_cookie
-from app.api.deps import SessionDep
+from app.api.deps import CurrentUser, SessionDep
 from app.core.security import encode_token
 from app.schemas.token import TokenResponse
 from app.schemas.user import UserAuthenticate, UserCreate, UserRead
@@ -54,3 +54,25 @@ async def refresh(
     set_refresh_cookie(response=response, raw=raw)
 
     return TokenResponse(access_token=encode_token(user_id=user_id))
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout(
+    session: SessionDep,
+    response: Response,
+    refresh_token: Annotated[str | None, Cookie()] = None,
+):
+    if refresh_token:
+        await service_auth.revoke_token(session=session, raw=refresh_token)
+
+    clear_refresh_cookie(response=response)
+
+
+@router.post("/logout-all", status_code=status.HTTP_204_NO_CONTENT)
+async def logout_all(
+    session: SessionDep,
+    response: Response,
+    current_user: CurrentUser,
+):
+    await service_auth.revoke_all_user_tokens(session=session, user_id=current_user.id)
+    clear_refresh_cookie(response=response)
