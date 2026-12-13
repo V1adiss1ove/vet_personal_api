@@ -40,7 +40,7 @@ async def current_user(
     token: str = credentials.credentials
 
     payload: dict = decode_token(token)
-    if not payload:
+    if payload is None:
         raise credentials_exc
 
     user_id = payload.get("sub")
