@@ -1,3 +1,5 @@
+import hashlib
+import secrets
 from datetime import UTC, datetime, timedelta
 
 import bcrypt
@@ -7,7 +9,7 @@ from jwt.exceptions import InvalidTokenError
 from app.core.config import settings
 
 
-# ===== Encode/decode token =====
+# ===== Encode/decode access token =====
 def encode_token(subject: str | int) -> str:
     expire = datetime.now(UTC) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
 
@@ -25,6 +27,11 @@ def decode_token(token: str) -> dict | None:
         return jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
     except InvalidTokenError:
         return None
+
+
+# ===== Create/Hashed refresh token =====
+def create_refresh_token() -> str:
+    return secrets.token_urlsafe(32)
 
 
 # ===== Hash and verify password =====
