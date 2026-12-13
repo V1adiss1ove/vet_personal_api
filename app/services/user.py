@@ -2,9 +2,8 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import encode_token, hash_password, verify_password
+from app.core.security import hash_password, verify_password
 from app.models.user import User
-from app.schemas.token import TokenResponse
 from app.schemas.user import UserAuthenticate, UserCreate
 
 
@@ -66,7 +65,7 @@ async def authenticate(
     *,
     session: AsyncSession,
     user_auth: UserAuthenticate,
-) -> TokenResponse:
+) -> User:
     user = await get_user_by_email(session=session, email=user_auth.email)
 
     if not user or not verify_password(
@@ -83,6 +82,5 @@ async def authenticate(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="User is inactive",
         )
-    token = encode_token(subject=user.id)
 
-    return TokenResponse(access_token=token)
+    return user
