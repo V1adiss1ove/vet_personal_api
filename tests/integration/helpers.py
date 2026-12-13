@@ -13,7 +13,7 @@ EMAIL_BOB = "bob@gmail.com"
 PASSWORD = "secret123"
 
 
-def auth(token: str) -> str:
+def auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
