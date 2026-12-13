@@ -10,11 +10,11 @@ from app.core.config import settings
 
 
 # ===== Encode/decode access token =====
-def encode_token(subject: str | int) -> str:
+def encode_token(user_id: int) -> str:
     expire = datetime.now(UTC) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
 
     payload = {
-        "sub": str(subject),
+        "sub": str(user_id),
         "exp": expire,
         "iat": datetime.now(UTC),
     }
