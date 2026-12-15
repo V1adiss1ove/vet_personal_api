@@ -15,7 +15,7 @@ from app.models.refresh_token import RefreshToken
 class TokenPair:
     access_token: str
     refresh_raw: str
-    refresh_max_age: int
+    refresh_abs_expires_at: datetime
 
 
 async def issue_family(session: AsyncSession, user_id: int) -> str:
