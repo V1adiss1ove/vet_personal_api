@@ -15,10 +15,10 @@ from app.models.refresh_token import RefreshToken
 class TokenPair:
     access_token: str
     refresh_raw: str
-    refresh_abs_expires_at: datetime
+    refresh_expires_at: datetime
 
 
-async def issue_family(session: AsyncSession, user_id: int) -> str:
+async def issue_family(session: AsyncSession, user_id: int) -> TokenPair:
     """Login: add new refresh token with family id"""
     raw = create_refresh_token()
     expire = datetime.now(UTC) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
@@ -35,7 +35,7 @@ async def issue_family(session: AsyncSession, user_id: int) -> str:
     return TokenPair(
         access_token=encode_token(user_id),
         refresh_raw=raw,
-        refresh_abs_expires_at=expire,
+        refresh_expires_at=expire,
     )
 
 
