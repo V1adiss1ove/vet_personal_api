@@ -7,7 +7,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.security import create_refresh_token, hash_token
+from app.core.security import create_refresh_token, encode_token, hash_token
 from app.models.refresh_token import RefreshToken
 
 
@@ -32,7 +32,11 @@ async def issue_family(session: AsyncSession, user_id: int) -> str:
     )
     await session.commit()
 
-    return raw
+    return TokenPair(
+        access_token=encode_token(user_id),
+        refresh_raw=raw,
+        refresh_abs_expires_at=expire,
+    )
 
 
 async def rotate(session: AsyncSession, raw: str) -> tuple[int, str]:
