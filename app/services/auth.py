@@ -39,7 +39,7 @@ async def issue_family(session: AsyncSession, user_id: int) -> TokenPair:
     )
 
 
-async def rotate(session: AsyncSession, raw: str) -> tuple[int, str]:
+async def rotate(session: AsyncSession, raw: str) -> TokenPair:
     now = datetime.now(UTC)
     result = await session.execute(
         select(RefreshToken)
@@ -86,7 +86,11 @@ async def rotate(session: AsyncSession, raw: str) -> tuple[int, str]:
     )
     await session.commit()
 
-    return token.user_id, new_raw
+    return TokenPair(
+        access_token=encode_token(token.user_id),
+        refresh_raw=new_raw,
+        refresh_expires_at=token.expires_at,
+    )
 
 
 async def revoke_token(session: AsyncSession, raw: str) -> None:
