@@ -1,4 +1,5 @@
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException, status
@@ -7,7 +8,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.security import create_refresh_token, hash_token
-from app.models.refresh_tokens import Refresh_Token
+from app.models.refresh_token import RefreshToken
+
+
+@dataclass
+class TokenPair:
+    access_token: str
+    refresh_raw: str
+    refresh_max_age: int
 
 
 async def issue_family(session: AsyncSession, user_id: int) -> str:
@@ -15,7 +23,7 @@ async def issue_family(session: AsyncSession, user_id: int) -> str:
     raw = create_refresh_token()
     expire = datetime.now(UTC) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
     session.add(
-        Refresh_Token(
+        RefreshToken(
             user_id=user_id,
             family_id=uuid.uuid4(),
             token_hash=hash_token(raw),
@@ -30,8 +38,8 @@ async def issue_family(session: AsyncSession, user_id: int) -> str:
 async def rotate(session: AsyncSession, raw: str) -> tuple[int, str]:
     now = datetime.now(UTC)
     result = await session.execute(
-        select(Refresh_Token)
-        .where(Refresh_Token.token_hash == hash_token(raw))
+        select(RefreshToken)
+        .where(RefreshToken.token_hash == hash_token(raw))
         .with_for_update()
     )
     token = result.scalar_one_or_none()
@@ -44,10 +52,10 @@ async def rotate(session: AsyncSession, raw: str) -> tuple[int, str]:
 
     if token.revoked_at is not None:
         await session.execute(
-            update(Refresh_Token)
+            update(RefreshToken)
             .where(
-                Refresh_Token.family_id == token.family_id,
-                Refresh_Token.revoked_at.is_(None),
+                RefreshToken.family_id == token.family_id,
+                RefreshToken.revoked_at.is_(None),
             )
             .values(revoked_at=now)
         )
@@ -65,7 +73,7 @@ async def rotate(session: AsyncSession, raw: str) -> tuple[int, str]:
     new_raw = create_refresh_token()
 
     session.add(
-        Refresh_Token(
+        RefreshToken(
             user_id=token.user_id,
             family_id=token.family_id,
             token_hash=hash_token(new_raw),
@@ -80,19 +88,17 @@ async def rotate(session: AsyncSession, raw: str) -> tuple[int, str]:
 async def revoke_token(session: AsyncSession, raw: str) -> None:
     now = datetime.now(UTC)
     result = await session.execute(
-        select(Refresh_Token.family_id).where(
-            Refresh_Token.token_hash == hash_token(raw)
-        )
+        select(RefreshToken.family_id).where(RefreshToken.token_hash == hash_token(raw))
     )
     family_id = result.scalar_one_or_none()
     if family_id is None:
         return
 
     await session.execute(
-        update(Refresh_Token)
+        update(RefreshToken)
         .where(
-            Refresh_Token.family_id == family_id,
-            Refresh_Token.revoked_at.is_(None),
+            RefreshToken.family_id == family_id,
+            RefreshToken.revoked_at.is_(None),
         )
         .values(revoked_at=now)
     )
@@ -101,10 +107,10 @@ async def revoke_token(session: AsyncSession, raw: str) -> None:
 
 async def revoke_all_user_tokens(session: AsyncSession, user_id: int) -> None:
     await session.execute(
-        update(Refresh_Token)
+        update(RefreshToken)
         .where(
-            Refresh_Token.user_id == user_id,
-            Refresh_Token.revoked_at.is_(None),
+            RefreshToken.user_id == user_id,
+            RefreshToken.revoked_at.is_(None),
         )
         .values(revoked_at=datetime.now(UTC))
     )
