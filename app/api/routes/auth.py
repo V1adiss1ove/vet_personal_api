@@ -4,7 +4,6 @@ from fastapi import APIRouter, Cookie, HTTPException, Response, status
 
 from app.api.cookies import clear_refresh_cookie, set_refresh_cookie
 from app.api.deps import CurrentUser, SessionDep
-from app.core.security import encode_token
 from app.schemas.token import TokenResponse
 from app.schemas.user import UserAuthenticate, UserCreate, UserRead
 from app.services import auth as service_auth
@@ -51,14 +50,18 @@ async def refresh(
             detail="Refresh token missing",
         )
     try:
-        user_id, raw = await service_auth.rotate(session=session, raw=refresh_token)
+        token_pair = await service_auth.rotate(session=session, raw=refresh_token)
     except HTTPException:
         clear_refresh_cookie(response=response)
         raise
 
-    set_refresh_cookie(response=response, raw=raw)
+    set_refresh_cookie(
+        response=response,
+        raw=token_pair.refresh_raw,
+        absolute_expires_at=token_pair.refresh_expires_at,
+    )
 
-    return TokenResponse(access_token=encode_token(user_id=user_id))
+    return TokenResponse(access_token=token_pair.access_token)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
