@@ -28,10 +28,15 @@ async def login(
     response: Response,
 ):
     user = await service_user.authenticate(session=session, user_auth=user_auth)
-    raw = await service_auth.issue_family(session=session, user_id=user.id)
-    set_refresh_cookie(response=response, raw=raw)
+    token_pair = await service_auth.issue_family(session=session, user_id=user.id)
 
-    return TokenResponse(access_token=encode_token(user.id))
+    set_refresh_cookie(
+        response=response,
+        raw=token_pair.refresh_raw,
+        absolute_expires_at=token_pair.refresh_expires_at,
+    )
+
+    return TokenResponse(access_token=token_pair.access_token)
 
 
 @router.post("/refresh", response_model=TokenResponse)
