@@ -11,6 +11,14 @@ from app.core.security import create_refresh_token, encode_token, hash_token
 from app.models.refresh_token import RefreshToken
 
 
+class InvalidRefreshError(Exception):
+    pass
+
+
+class RefreshReuseError(Exception):
+    pass
+
+
 @dataclass
 class TokenPair:
     access_token: str
