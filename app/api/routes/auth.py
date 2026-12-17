@@ -8,6 +8,7 @@ from app.schemas.token import TokenResponse
 from app.schemas.user import UserAuthenticate, UserCreate, UserRead
 from app.services import auth as service_auth
 from app.services import user as service_user
+from app.services.auth import InvalidRefreshError, RefreshReuseError
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -51,9 +52,18 @@ async def refresh(
         )
     try:
         token_pair = await service_auth.rotate(session=session, raw=refresh_token)
-    except HTTPException:
+    except RefreshReuseError:
         clear_refresh_cookie(response=response)
-        raise
+        raise HTTPException(
+            detail="Token reuse detected",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+        )
+    except InvalidRefreshError:
+        clear_refresh_cookie(response=response)
+        raise HTTPException(
+            detail="Invalid refresh token",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+        )
 
     set_refresh_cookie(
         response=response,
