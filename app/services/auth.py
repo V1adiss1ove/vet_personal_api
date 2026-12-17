@@ -55,7 +55,7 @@ async def rotate(session: AsyncSession, raw: str) -> TokenPair:
     )
     token = result.scalar_one_or_none()
 
-    if token is None:
+    if token is None or token.expires_at <= now:
         raise InvalidRefreshError
 
     if token.revoked_at is not None:
@@ -69,9 +69,6 @@ async def rotate(session: AsyncSession, raw: str) -> TokenPair:
         )
         await session.commit()
         raise RefreshReuseError
-
-    if token.expires_at <= now:
-        raise InvalidRefreshError
 
     token.revoked_at = now
     new_raw = create_refresh_token()
