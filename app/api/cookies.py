@@ -19,14 +19,14 @@ def set_refresh_cookie(
         httponly=True,
         secure=True,
         samesite="strict",
-        path="/auth",
+        path="/api/v1/auth",
     )
 
 
 def clear_refresh_cookie(response: Response) -> None:
     response.delete_cookie(
         key=COOKIE,
-        path="/auth",
+        path="/api/v1/auth",
         secure=True,
         samesite="strict",
     )
