@@ -2,7 +2,6 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from fastapi import HTTPException, status
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -57,10 +56,7 @@ async def rotate(session: AsyncSession, raw: str) -> TokenPair:
     token = result.scalar_one_or_none()
 
     if token is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid refresh token",
-        )
+        raise InvalidRefreshError
 
     if token.revoked_at is not None:
         await session.execute(
@@ -72,15 +68,11 @@ async def rotate(session: AsyncSession, raw: str) -> TokenPair:
             .values(revoked_at=now)
         )
         await session.commit()
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token reuse detected",
-        )
+        raise RefreshReuseError
+
     if token.expires_at <= now:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Refresh token expired",
-        )
+        raise InvalidRefreshError
+
     token.revoked_at = now
     new_raw = create_refresh_token()
 
