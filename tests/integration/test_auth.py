@@ -134,3 +134,10 @@ async def test_refresh_ok(client, alice_token):
     assert body["access_token"]
     assert body["token_type"] == "bearer"
     assert new_refresh_token != old_refresh_token
+
+
+async def test_refresh_without_cookie(client):
+    response = await client.post(url="/api/v1/auth/refresh")
+    assert response.status_code == 401
+    body = response.json()
+    assert body["detail"] == "Refresh token missing"
