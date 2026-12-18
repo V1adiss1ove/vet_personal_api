@@ -18,7 +18,7 @@ class RefreshReuseError(Exception):
     pass
 
 
-@dataclass
+@dataclass(frozen=True)
 class TokenPair:
     access_token: str
     refresh_raw: str
