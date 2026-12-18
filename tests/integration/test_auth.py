@@ -1,6 +1,5 @@
 import pytest
 
-from app.schemas.token import TokenResponse
 from tests.integration.helpers import (
     EMAIL_ALICE,
     auth,
@@ -49,7 +48,7 @@ async def test_register_too_long_password(client):
     assert response.status_code == 422
 
 
-# ===== LOGIN TESTS =====
+# ===== LOGIN/LOGOUT TESTS =====
 
 
 async def test_login_ok(client):
@@ -57,9 +56,11 @@ async def test_login_ok(client):
     response = await login(client)
     assert response.status_code == 200
 
-    token = TokenResponse.model_validate(response.json())
-    assert token.token_type == "bearer"
-    assert token.access_token
+    body = response.json()
+    assert body["access_token"]
+    assert body["token_type"] == "bearer"
+
+    assert "refresh_token" in response.cookies
 
 
 async def test_login_wrong_password(client):
