@@ -82,6 +82,12 @@ async def test_login_too_long_password(client):
     assert response.status_code == 422
 
 
+async def test_logout_ok(client, alice_token):
+    response = await client.post(url="/api/v1/auth/logout")
+    assert response.status_code == 204
+    assert "refresh_token" not in client.cookies
+
+
 # ===== USER/ME TESTS =====
 
 
