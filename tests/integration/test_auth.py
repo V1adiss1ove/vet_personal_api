@@ -141,3 +141,11 @@ async def test_refresh_without_cookie(client):
     assert response.status_code == 401
     body = response.json()
     assert body["detail"] == "Refresh token missing"
+
+
+async def test_refresh_after_logout(client, alice_token):
+    response = await client.post(url="/api/v1/auth/logout")
+    assert response.status_code == 204
+
+    response = await client.post(url="/api/v1/auth/refresh")
+    assert response.status_code == 401
