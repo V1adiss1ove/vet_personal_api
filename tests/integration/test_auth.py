@@ -149,3 +149,20 @@ async def test_refresh_after_logout(client, alice_token):
 
     response = await client.post(url="/api/v1/auth/refresh")
     assert response.status_code == 401
+
+
+async def test_refresh_token_reuse(client, alice_token):
+    # R1
+    old_refresh_token = client.cookies["refresh_token"]
+
+    # Rotation: R1 -> R2
+    await client.post(url="/api/v1/auth/refresh")
+
+    # Reuse R1
+    client.cookies.set("refresh_token", old_refresh_token)
+    response = await client.post(url="/api/v1/auth/refresh")
+    assert response.status_code == 401
+
+    body = response.json()
+    assert body["detail"] == "Token reuse detected"
+    assert "refresh_token" not in client.cookies
