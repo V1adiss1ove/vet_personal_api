@@ -173,17 +173,21 @@ async def test_refresh_token_reuse(client, alice_token):
 
 
 async def test_refresh_token_family_revoked_after_reuse(client, alice_token):
-    # R1 -> R2
     old_refresh_token = client.cookies["refresh_token"]
+    # R1 -> R2
     await client.post("/api/v1/auth/refresh")
     new_refresh_token = client.cookies["refresh_token"]
 
-    # Reuse R1 — this should bring the whole family back.
+    # Reuse R1 — revoke the entire family
     client.cookies.set("refresh_token", old_refresh_token)
-    await client.post("/api/v1/auth/refresh")
-
-    # Verification that the entire family of tokens has been revoked
-    client.cookies.set("refresh_token", new_refresh_token)
-    response = await client.post("/api/v1/auth/refresh")
+    await client.post(
+        "/api/v1/auth/refresh",
+        headers={"Cookie": f"refresh_token={old_refresh_token}"},
+    )
+    # Verify that R2 is also revoked
+    response = await client.post(
+        "/api/v1/auth/refresh",
+        headers={"Cookie": f"refresh_token={new_refresh_token}"},
+    )
 
     assert response.status_code == 401
