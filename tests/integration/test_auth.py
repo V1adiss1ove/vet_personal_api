@@ -89,7 +89,9 @@ async def test_logout_ok(client, alice_token):
 
 
 async def test_logout_all(client, alice_token):
-    response = await client.post(url="/api/v1/auth/logout-all")
+    response = await client.post(
+        url="/api/v1/auth/logout-all", headers=auth(alice_token)
+    )
     assert response.status_code == 204
     assert "refresh_token" not in client.cookies
 
