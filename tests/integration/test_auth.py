@@ -161,8 +161,10 @@ async def test_refresh_token_reuse(client, alice_token):
     await client.post(url="/api/v1/auth/refresh")
 
     # Reuse R1
-    client.cookies.set("refresh_token", old_refresh_token)
-    response = await client.post(url="/api/v1/auth/refresh")
+    response = await client.post(
+        url="/api/v1/auth/refresh",
+        headers={"Cookie": f"refresh_token={old_refresh_token}"},
+    )
     assert response.status_code == 401
 
     body = response.json()
