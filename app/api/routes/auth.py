@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, HTTPException, Response, status
+from fastapi.responses import JSONResponse
 
 from app.api.cookies import clear_refresh_cookie, set_refresh_cookie
 from app.api.deps import CurrentUser, SessionDep
@@ -53,17 +54,19 @@ async def refresh(
     try:
         token_pair = await service_auth.rotate(session=session, raw=refresh_token)
     except RefreshReuseError:
-        clear_refresh_cookie(response=response)
-        raise HTTPException(
-            detail="Token reuse detected",
-            status_code=status.HTTP_401_UNAUTHORIZED,
+        err_response = JSONResponse(
+            {"detail": "Token reuse detected"},
+            status.HTTP_401_UNAUTHORIZED,
         )
+        clear_refresh_cookie(err_response)
+        return err_response
     except InvalidRefreshError:
-        clear_refresh_cookie(response=response)
-        raise HTTPException(
-            detail="Invalid refresh token",
-            status_code=status.HTTP_401_UNAUTHORIZED,
+        err_response = JSONResponse(
+            {"detail": "Invalid refresh token"},
+            status.HTTP_401_UNAUTHORIZED,
         )
+        clear_refresh_cookie(err_response)
+        return err_response
 
     set_refresh_cookie(
         response=response,
