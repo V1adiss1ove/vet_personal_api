@@ -21,7 +21,7 @@ def test_verify_password_wrong():
 
 
 def test_encode_and_decode_token():
-    token = encode_token(subject=USER_ID)
+    token = encode_token(user_id=USER_ID)
     assert isinstance(token, str)
     assert token
 
